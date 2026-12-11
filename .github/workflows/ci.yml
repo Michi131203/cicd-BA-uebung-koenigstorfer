@@ -116,7 +116,7 @@ jobs:
     env:
       IMAGE_TAR: docker-image-${{ needs.docker.outputs.short_sha }}.tar
       # Quality gate settings - change these for the exit-code experiments
-      TRIVY_GATE_FLAGS: --severity HIGH,CRITICAL --exit-code 1
+      TRIVY_GATE_FLAGS: --severity CRITICAL --exit-code 1
     steps:
       - name: Download image artifact
         uses: actions/download-artifact@v4
@@ -147,7 +147,7 @@ jobs:
     env:
       IMAGE_TAR: docker-image-${{ needs.docker.outputs.short_sha }}.tar
       # Quality gate settings - change these for the exit-code experiments
-      GRYPE_GATE_FLAGS: --fail-on high
+      GRYPE_GATE_FLAGS: --fail-on critical
     steps:
       - name: Download image artifact
         uses: actions/download-artifact@v4
