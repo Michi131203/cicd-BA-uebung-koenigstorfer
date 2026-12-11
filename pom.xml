@@ -41,9 +41,38 @@
       <version>${junit.jupiter.version}</version>
       <scope>test</scope>
     </dependency>
+    <!-- INTENTIONALLY VULNERABLE (UE04): Log4Shell CVE-2021-44228, CVE-2021-45046, ... -->
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-core</artifactId>
+      <version>2.14.1</version>
+    </dependency>
+    <!-- INTENTIONALLY VULNERABLE (UE04): Text4Shell CVE-2022-42889 -->
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-text</artifactId>
+      <version>1.9</version>
+    </dependency>
   </dependencies>
   <build>
     <plugins>
+      <!-- Copy runtime dependencies to target/lib so they end up in the Docker image -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.8.1</version>
+        <executions>
+          <execution>
+            <id>copy-deps</id>
+            <phase>package</phase>
+            <goals><goal>copy-dependencies</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/lib</outputDirectory>
+              <includeScope>runtime</includeScope>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <!-- JUnit 5/Surefire -->
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>

@@ -14,10 +14,17 @@ RUN mvn -B package -DskipTests \
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
+# INTENTIONALLY VULNERABLE (UE04): extra packages increase the attack surface
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl wget \
+    && rm -rf /var/lib/apt/lists/*
+
 # Run as non-root user
 RUN groupadd --system app && useradd --system --gid app app
 
 COPY --from=build /src/target/*.jar /app/app.jar
+# Runtime dependencies (incl. the intentionally vulnerable libraries)
+COPY --from=build /src/target/lib /app/lib
 USER app
 
-ENTRYPOINT ["java", "-cp", "/app/app.jar", "com.example.cicd.App"]
+ENTRYPOINT ["java", "-cp", "/app/app.jar:/app/lib/*", "com.example.cicd.App"]
